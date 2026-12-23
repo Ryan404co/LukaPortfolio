@@ -1,0 +1,16 @@
+# Rules for lukaliefers.nl (Apache on Plesk). The same ones as in vercel.json: change them together.
+ErrorDocument 404 /404.html
+
+# Old project pages: they are now a part of their folder's page.
+RedirectMatch 302 ^/visual-works/([^/.]+)/([^/.]+)/?$ /visual-works/$1/#$2
+
+<IfModule mod_headers.c>
+	# Pages are checked for a new version every time, so an update shows at once.
+	Header set Cache-Control "no-cache"
+	<If "%{REQUEST_URI} =~ m#^/(_app/immutable|assets/fonts)/#">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</If>
+	<If "%{REQUEST_URI} =~ m#^/assets/img/#">
+		Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+	</If>
+</IfModule>

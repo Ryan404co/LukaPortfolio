@@ -1,23 +1,10 @@
-node_modules
-
-# Output
-.output
-.vercel
-.netlify
-.wrangler
-/.svelte-kit
-/build
-
-# OS
+# macOS Finder metadata
 .DS_Store
-Thumbs.db
 
-# Env
-.env
-.env.*
-!.env.example
-!.env.test
+# Local Claude Code config (preview server, personal settings)
+.claude/
 
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+# SvelteKit
+node_modules/
+.svelte-kit/
+build/

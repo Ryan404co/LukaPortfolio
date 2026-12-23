@@ -1,18 +1,11 @@
 import adapter from '@sveltejs/adapter-static';
-import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
-/** @type {import('@sveltejs/kit').Config} */
-const config = {
-	// Consult https://svelte.dev/docs/kit/integrations
-	// for more information about preprocessors
-	preprocess: vitePreprocess(),
-
+/** Every page is built ahead of time into plain files in build/, so any web server can host it. */
+export default {
 	kit: {
-		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
-		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
-		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-		adapter: adapter()
+		// 404.html: shown for unknown addresses (Vercel and most servers pick it up automatically).
+		adapter: adapter({ fallback: '404.html' }),
+		// Check for a new deploy every 5 minutes (see +layout.svelte).
+		version: { pollInterval: 300000 }
 	}
 };
-
-export default config;

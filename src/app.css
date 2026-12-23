@@ -1,46 +1,796 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+/* =========================================================
+   Luka Liefers — Portfolio
+   Recreated to match lukaliefers.nl
+   ========================================================= */
 
 @font-face {
-	font-family: 'Akony';
-	src: url('/fonts/AKONY.woff2') format('woff2');
-	font-weight: normal;
-	font-style: normal;
-	font-display: swap;
+  font-family: "Akony";
+  src: url("/assets/fonts/AKONY.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Google's own file, weights 400 to 700, Latin characters. */
+@font-face {
+  font-family: "Montserrat";
+  src: url("/assets/fonts/Montserrat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
-	--bg-dark: #1a1a1a;
-	--card-bg: #2a2a2a;
-	--border-color: #4a4a4a;
-	--purple-gradient: linear-gradient(135deg, #8b5cf6, #a855f7, #c084fc);
-	--purple-solid: #8b5cf6;
-	--orange-solid: #f9a857;
-	--text-white: #ffffff;
-	--text-gray: #a0a0a0;
+  --bg-dark: #1a1a1a;
+  --card-bg: #2a2a2a;
+  --coral-solid: #e8423f;
+  --coral: #ff5e5b;
+  --coral-light: #ff9896;
+  --text-white: #ffffff;
+  --nav-h: 3.5rem;
 }
 
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
-
-html, body {
-	height: 100%;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+/* Text and spacing grow with big screens: 16px up to 1440px wide, rising to 22px at 2560px (1440p).
+   In percentages, so it also follows the text size people set in their browser. */
+html { font-size: clamp(100%, calc(51.75% + 0.536vw), 137.5%); }
 
 body {
-	font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	background-color: var(--bg-dark);
-	color: var(--text-white);
-	line-height: 1.6;
+  font-family: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-white);
+  line-height: 1.6;
 }
 
-a {
-	text-decoration: none;
-	color: inherit;
+a { text-decoration: none; color: inherit; }
+img { display: block; }
+.font-akony { font-family: "Akony", sans-serif; }
+
+/* =========================================================
+   HOMEPAGE — the holo trading card, and an index of three words with 3D objects
+   ========================================================= */
+.homepage {
+  height: 100vh; width: 100%;
+  padding: clamp(2rem, 5vh, 4.5rem) clamp(2rem, 4vw, 5rem);
+  display: flex; align-items: center; gap: clamp(2rem, 4vw, 5rem);
+  background-color: var(--bg-dark);
+  overflow: hidden;
 }
 
-.font-akony {
-	font-family: 'Akony', sans-serif;
+.card {
+  --r: 1.5rem;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--card-bg);
+  animation: cardIn 0.4s ease-out backwards;
+}
+
+@keyframes cardIn { from { opacity: 0; } }
+
+/* Hero card */
+/* A trading card: fixed 5:7 shape, about three quarters of the window height. */
+.hero-card { position: relative; flex: none; height: min(75vh, 140vw); aspect-ratio: 5 / 7; }
+/* The card's white edge, like a printed trading card; background-clip keeps the card colour out from under it. */
+.hero-card { border: 3px solid rgba(255, 255, 255, 0.8); background-clip: padding-box; }
+/* Every layer rounds its own corners, 3px inside the edge. Safari on iPhone sometimes forgets to clip
+   them to the card while the foil moves. */
+.hero-bg, .hero-overlay, .hero-card::after { border-radius: calc(var(--r) - 3px); }
+.hero-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+}
+.hero-overlay {
+  position: absolute; inset: 0; padding: 1.5rem; z-index: 2;
+  display: flex; flex-direction: column; justify-content: space-between;
+  /* Dark at the top and bottom edges, so the text reads on a bright photo; the middle stays clear. */
+  background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 32%, transparent 58%, rgba(0,0,0,0.88) 100%);
+}
+/* In a short window the card gets narrow: the name (LIEFERS is ~9x its size in Akony) and the role
+   (GRAPHIC DESIGNER ~10.6x) shrink with the card's width (cqi) so they never run off its edge. */
+.hero-card { container-type: inline-size; }
+.hero-overlay h1 {
+  font-size: min(2.5rem, (100cqi - 3rem) / 9.3); line-height: 1; letter-spacing: 0.05em;
+  color: var(--coral);
+  /* a tight dark edge plus a soft glow: the forest behind it is bright in places */
+  text-shadow: 0 0 2px rgba(0,0,0,0.7), 0 1px 6px rgba(0,0,0,0.75), 0 0 18px rgba(0,0,0,0.6);
+}
+.hero-text { color: #fff; }
+.hero-text p { font-size: 1.4rem; margin: 0; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+.hero-text .highlight { font-size: min(2rem, (100cqi - 3rem) / 10.8); font-weight: 700; }
+
+/* Holographic hero: tilts toward the pointer; a coral foil and a soft glare follow it.
+   holo.js sets --mx/--my (pointer position) and --rx/--ry (tilt) while the mouse is over it. */
+.card.hero-card {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card.hero-card.is-holo { transition: transform 0.12s ease-out; }
+.hero-card::before,
+.hero-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.hero-card::before {
+  z-index: 1;
+  /* Coral foil: mostly the accent and its deep shade, with one thin light glint per band. */
+  background: repeating-linear-gradient(110deg,
+    var(--coral-solid) 0%, var(--coral) 8%, var(--coral-light) 12%,
+    var(--coral) 16%, var(--coral-solid) 24%, var(--coral-solid) 30%);
+  background-size: 300% 300%;
+  background-position: var(--mx, 50%) var(--my, 50%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), #000 10%, rgba(0,0,0,0.3) 70%);
+          mask-image: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), #000 10%, rgba(0,0,0,0.3) 70%);
+}
+.hero-card::after {
+  z-index: 3;
+  background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 35%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.is-holo.hero-card::before, .is-holo .hero-card::before { opacity: 0.32; }
+.is-holo.hero-card::after, .is-holo .hero-card::after { opacity: 1; }
+/* Touch screens have no hover: the foil drifts slowly on its own (moved with transform, so no repainting). */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .hero-card { clip-path: inset(0 round var(--r)); } /* the foil is larger than the card; see .hero-bg */
+  .hero-card::before {
+    inset: -50%; opacity: 0.24; -webkit-mask-image: none; mask-image: none;
+    animation: holoDrift 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes holoDrift { from { transform: translate(-12%, -8%); } to { transform: translate(12%, 8%); } }
+
+/* The homepage's card has two sides and turns over on a click. .flip stays still (and catches the mouse),
+   .flip-inner tilts and turns, the two .hero-cards are its faces. */
+.flip { position: relative; flex: none; height: min(75vh, 140vw); aspect-ratio: 5 / 7; perspective: 1200px; }
+.flip-inner {
+  position: absolute; inset: 0; transform-style: preserve-3d; rotate: y 0deg;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: rotate 0.9s cubic-bezier(0.3, 1.25, 0.4, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-holo .flip-inner { transition: rotate 0.9s cubic-bezier(0.3, 1.25, 0.4, 1), transform 0.12s ease-out; }
+/* turned over, the vertical tilt works the other way round */
+.turned .flip-inner { rotate: y 180deg; transform: rotateX(calc(-1 * var(--rx, 0deg))) rotateY(var(--ry, 0deg)); }
+.flip .card.hero-card {
+  position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; animation: none; transition: opacity 0s 0.13s;
+  transform: none; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.flip .card.card-back { transform: rotateY(180deg); background-color: var(--coral); }
+/* The side that is turned away is also switched off, at the moment the card stands on its edge (0.13s into the turn,
+   0.26s into the deal). backface-visibility alone is not enough: some browsers let the text of the front shine through. */
+.flip:not(.turned) .card.card-back, .turned .card.hero-card:not(.card-back) { opacity: 0; }
+/* The logo fills the room above the facts; it lies over the foil, which would tint it. */
+.back-logo { position: absolute; z-index: 3; inset: 0 0 auto; height: 58%; }
+.card-back dl { position: absolute; inset: auto 1.5rem 1.5rem; display: grid; gap: min(1rem, 3.5cqi); }
+.card-back dt { font-size: min(0.85rem, 3.6cqi); color: var(--bg-dark); }
+.card-back dd { font-size: min(1.25rem, 5.2cqi); font-weight: 700; line-height: 1.25; }
+.card-back dl > div:last-child { padding-right: 2.5rem; } /* room for the turn icon */
+.flip-button { position: absolute; inset: 0; z-index: 4; border: 0; border-radius: 1.5rem; background: none; cursor: pointer; }
+.turn-icon {
+  position: absolute; z-index: 3; right: 1.4rem; bottom: 1.4rem; width: 1.5rem; fill: none; stroke: #fff; stroke-width: 2;
+  opacity: 0.8; transition: rotate 0.6s cubic-bezier(0.3, 1.25, 0.4, 1), opacity 0.2s;
+}
+.flip:has(.flip-button:hover) .turn-icon { opacity: 1; rotate: 90deg; }
+
+/* On the first visit the card is dealt: thrown in face down, it turns over as it lands. Then the prints rise. */
+.deal .flip-inner { animation: 1.3s cubic-bezier(0.3, 0.7, 0.25, 1) backwards; animation-name: deal, dealTilt; }
+.deal .flip-inner .card.card-back { animation: faceUp 0.26s; }
+.deal .flip-inner .card.hero-card:not(.card-back) { animation: faceDown 0.26s; }
+@keyframes faceUp { from, to { opacity: 1; } }
+@keyframes faceDown { from, to { opacity: 0; } }
+/* Two animations: the build drops translate and rotate from a keyframe that also has a transform. */
+@keyframes deal { from { translate: 0 95vh; rotate: y -180deg; } }
+@keyframes dealTilt { from { transform: rotateX(30deg) rotateZ(16deg); } }
+.deal .index-peek img { animation: printUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.55s + var(--i) * 0.09s) backwards; }
+@keyframes printUp { from { translate: 0 120%; } }
+
+/* Falling stars behind the landing page and the 404 page.
+   One picture of 1600 x 800, not stars drawn in CSS: Safari redrew those in every frame of a page change
+   and froze for up to 1.3 seconds.
+   The layer is skewed so a straight fall reads as the old diagonal drift, and it slides
+   with `transform` (GPU-composited, no repainting). One loop falls 800px, the height
+   of the picture, so it restarts seamlessly. */
+.notfound-page::before,
+.homepage::before {
+  content: "";
+  position: fixed; top: -800px; left: calc(-25vh - 200px); right: 0; bottom: 0; z-index: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  background: url(/assets/img/stars.webp) 0 0 / 1600px 800px;
+  animation: fallingStars 16s linear infinite;
+}
+/* Behind the cards: the page is its own stacking context so the stars sit above its background. */
+.homepage, .notfound-page, .works-page { position: relative; isolation: isolate; overflow: hidden; }
+/* clip, not hidden: a hidden box still scrolls when a folder in it gets keyboard focus */
+.works-page { overflow: clip; }
+.homepage::before, .notfound-page::before { z-index: -1; pointer-events: none; }
+@keyframes fallingStars {
+  from { transform: skewX(14deg) translateY(0); }
+  to   { transform: skewX(14deg) translateY(800px); }
+}
+
+/* The index: rows divided by thin lines; its object on the left, the word beside it. */
+.index { --object: min(7rem, 14vh); --main: min(28cqi, 45vh); container-type: inline-size; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.index-row {
+  display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.5rem);
+  padding: 0.25rem 0; border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff; text-decoration: none;
+}
+.index-row:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.index-word {
+  font-size: clamp(1.1rem, 1.8vw, 1.8rem); letter-spacing: 0.04em; line-height: 1;
+  transition: color 0.25s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.index-model { flex: none; width: var(--object); aspect-ratio: 1; }
+/* The work leads: a much larger row than About, sized to the index's own width (cqi) so it always fits. */
+.index-main { flex-wrap: wrap; padding: 0 0 1.25rem; border-top: 0; row-gap: 1.25rem; }
+/* Prints of the work stand behind the row: cut off by its top line, free to stick out above. */
+.index-peek {
+  flex: 0 0 100%; min-width: 0; display: flex; gap: 3%; height: clamp(5.5rem, 19vh, 14rem); padding: 0 2%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14); clip-path: inset(-3rem -1rem 0);
+}
+.index-peek img {
+  flex: 1; min-width: 0; height: 125%; object-fit: cover; object-position: 50% 30%; border-radius: 0.5rem;
+  transform: translateY(var(--drop)) rotate(var(--tilt)); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.index-peek img:nth-child(4n + 1) { --tilt: -4deg; --drop: 1.25rem; }
+.index-peek img:nth-child(4n + 2) { --tilt: 2deg; --drop: 0.25rem; }
+.index-peek img:nth-child(4n + 3) { --tilt: -2deg; --drop: 1rem; }
+.index-peek img:nth-child(4n) { --tilt: 4deg; --drop: 0.5rem; }
+.index-main:hover .index-peek img, .index-main:focus-visible .index-peek img { transform: translateY(calc(var(--drop) - 1rem)) rotate(var(--tilt)); }
+.index-main .index-word { flex: 1; min-width: 0; font-size: 7.5cqi; }
+.index-main .index-model { width: var(--main); }
+/* The small object stands centred under the large one, so both words start on the same line. */
+.index-row:not(.index-main) .index-model { margin: 0 calc((var(--main) - var(--object)) / 2); }
+.index-row:hover .index-word, .index-row:focus-visible .index-word { color: var(--coral); transform: translateX(0.75rem); }
+.index-row:focus-visible { outline-offset: -2px; }
+
+/* One visible keyboard focus ring for every link and button. */
+:focus-visible { outline: 2px solid var(--coral-light); outline-offset: 3px; }
+
+/* The bar on every page behind the homepage; it stays in view while the work scrolls. */
+.site-nav {
+  position: sticky; top: 0; z-index: 10; height: var(--nav-h); padding: 0 3rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  background: var(--bg-dark);
+}
+.site-nav a { display: flex; align-items: center; height: var(--nav-h); }
+.nav-logo { --w: min(5.25rem, 21vw); }
+/* The margin puts the first L on the page's left edge. A still image of the L's stands in until the model
+   is drawn, and stays where there is no 3D. */
+.nav-logo .model3d {
+  width: var(--w); aspect-ratio: 3 / 2; margin-left: calc(-0.05 * var(--w));
+  background: url("/assets/img/logo-ll.webp") center / contain no-repeat;
+}
+.nav-logo .model3d.drawn { background: none; }
+.nav-logo .model3d.failed { display: block; }
+.nav-logo:focus-visible { outline-offset: -3px; } /* the bar touches the top of the window */
+.site-nav nav { display: flex; gap: 2rem; }
+.site-nav nav a { font-size: 0.9rem; white-space: nowrap; color: rgba(255,255,255,0.7); transition: color 0.2s; }
+.site-nav a:hover, .site-nav nav a.current { color: #fff; }
+.site-nav nav a.current { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+
+/* =========================================================
+   404 PAGE — the 404 folder model on the stars, text under it
+   ========================================================= */
+.notfound-page {
+  min-height: 100vh; padding: 2rem 1rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+}
+.notfound-model { width: min(44rem, 96vw); height: min(62vh, 72vw); cursor: pointer; }
+.notfound-text { margin-top: 0.5rem; font-size: clamp(1.2rem, 2.2vw, 1.75rem); font-weight: 700; text-wrap: balance; }
+.notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; }
+.notfound-links a { padding: 0.75rem 0; color: var(--coral-light); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.notfound-links a:hover { color: #fff; }
+/* The height of the last drawing must not hold the box open when the window changes size. */
+.model3d { min-height: 0; }
+/* No 3D on this device: the model's box goes, and the 404 page shows its number as text. */
+.model3d.failed { display: none; }
+.index-row:has(.failed) { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.notfound-title { font-size: min(11rem, 26vw); line-height: 1; color: var(--coral); }
+.notfound-page:not(:has(.failed)) .notfound-title,
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* =========================================================
+   RESUME PAGE — accordion
+   ========================================================= */
+.resume-page {
+  min-height: calc(100vh - var(--nav-h)); width: 100%;
+  background-color: var(--bg-dark); color: #fff;
+}
+.resume-page .header { padding: 1.5rem 3rem 2rem; }
+.resume-page h1 { font-size: 2.5rem; letter-spacing: 0.05em; line-height: 1.1; }
+.resume-page .subtitle { margin-top: 1rem; font-size: 0.95rem; line-height: 1.6; color: rgba(255,255,255,0.6); }
+/* About: intro on the left, portrait on the right. */
+.about-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+/* The homepage's holo card, small: its own width beats the card's height-based size at every screen size. */
+.hero-card.about-portrait { width: clamp(7rem, 14vw, 12rem); height: auto; --r: 1rem; }
+.contact-links { margin-top: 1.25rem; font-size: 1.15rem; color: rgba(255,255,255,0.6); }
+/* A taller area to tap, without moving anything. */
+.contact-links a, .folder-contact a { display: inline-block; max-width: 100%; padding: 0.6rem 0; margin: -0.6rem 0; overflow-wrap: anywhere; }
+.contact-links a { color: var(--coral); transition: color 0.2s; }
+.contact-links a:hover { color: var(--coral-light); }
+
+/* The thick line above each section traces the top of a Visual Works folder across the full width:
+   a tab 3rem tall with a rounded top-left corner (the title sits in it), a slope 2.5rem wide down to
+   the body, then the body's top edge on to the right, ending in its rounded top-right corner. */
+.section-title {
+  --line: 2px solid rgba(255,255,255,0.3); --stroke: rgba(255,255,255,0.3);
+  /* a little taller than the Visual Works tab (3rem by 2.5rem), at the same slope, so the title gets air */
+  --tab-h: 4rem; --slope: 3.33rem; --radius: 0.75rem;
+  --side: 3.5rem; /* how far the folder's sides run down below each corner before fading out */
+  --fade: linear-gradient(to bottom, #000 var(--radius), transparent);
+  display: flex; align-items: flex-start;
+  font-size: 1.2rem; font-weight: 700; letter-spacing: 0.1em; color: var(--coral);
+}
+.section-label {
+  position: relative; display: flex; align-items: flex-end; height: var(--tab-h); padding-bottom: 0.35rem;
+  /* the Visual Works tab width, widened for titles longer than it */
+  width: max-content; min-width: calc(min(45%, 18rem) - var(--slope));
+  padding-left: 3rem; padding-right: 1rem; white-space: nowrap;
+}
+/* The tab's top edge with its rounded corner. */
+.section-label::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: var(--side); pointer-events: none;
+  border-top: var(--line); border-left: var(--line); border-top-left-radius: var(--radius);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+/* The slope: a stroke corner to corner from the tab's top edge down to the body's. */
+.section-label::after {
+  content: ""; position: absolute; top: 0; left: 100%; width: var(--slope); height: calc(var(--tab-h) + 2px);
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--stroke) calc(50% - 1px),
+    var(--stroke) calc(50% + 1px), transparent calc(50% + 1px));
+}
+/* The body's top edge, ending in its rounded top-right corner. */
+.section-title::after {
+  content: ""; flex: 1; height: var(--side); margin: var(--tab-h) 0 calc(var(--radius) - var(--side)) var(--slope);
+  border-top: var(--line); border-right: var(--line); border-top-right-radius: var(--radius);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade); pointer-events: none;
+}
+
+.item-list { display: flex; flex-direction: column; }
+.item-bar {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.1); color: #fff;
+  text-align: left; transition: background-color 0.3s ease; padding: 0;
+}
+.item-bar:last-child { border-bottom: none; }
+.item-bar:hover { background-color: rgba(255,255,255,0.05); }
+.item-bar.expanded { background-color: rgba(255,94,91,0.1); }
+
+.item-bar-header {
+  width: 100%; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 1fr 150px 1fr;
+  align-items: center; padding: 2rem 3rem; gap: 2rem;
+  padding-right: max(3rem, 100% - 87rem); /* lines run full width; the text stops at 90rem on very wide screens */
+}
+/* A plus that turns into a minus while the row is open. On PC it hangs in the margin, right before the
+   title; at the far right it stood too far from it. Phones have it at the end of the row. */
+.item-bar-header { position: relative; }
+.item-bar-header::after {
+  content: ""; position: absolute; left: 1.1rem; top: 50%; translate: 0 -50%; width: 0.9rem; height: 0.9rem; transition: background-size 0.3s ease;
+  background: linear-gradient(var(--coral), var(--coral)) center / 100% 2px no-repeat, linear-gradient(var(--coral), var(--coral)) center / 2px 100% no-repeat;
+}
+.item-bar.expanded .item-bar-header::after { background-size: 100% 2px, 2px 0; }
+.item-title-wrapper { display: flex; flex-direction: column; gap: 0.25rem; }
+.item-title { font-size: 1.2rem; }
+.item-mobile-info { display: none; font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+.item-year { font-size: 0.9rem; color: rgba(255,255,255,0.5); text-align: center; }
+.item-meta { font-size: 0.9rem; color: rgba(255,255,255,0.6); text-align: right; }
+
+.item-details-wrapper {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows 0.4s ease-out, visibility 0s 0.4s; overflow: hidden;
+}
+.item-details-wrapper.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s ease-out, visibility 0s; }
+.item-details {
+  min-height: 0; padding: 0 3rem; padding-right: max(3rem, 100% - 87rem);
+  opacity: 0; transition: opacity 0.3s ease, padding 0.4s ease;
+}
+.item-details-wrapper.open .item-details { padding-bottom: 2rem; opacity: 1; }
+.item-description {
+  font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.8);
+  margin-bottom: 1.5rem; max-width: 37.5rem;
+}
+.item-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tag {
+  padding: 0.4rem 1rem; background: rgba(255,94,91,0.2);
+  border: 1px solid rgba(255,94,91,0.4); border-radius: 2rem;
+  font-size: 0.85rem; color: var(--coral-light);
+}
+
+/* =========================================================
+   VISUAL WORKS — folders (overview) and an open folder per field
+   ========================================================= */
+.works-page {
+  min-height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column;
+  padding: 1.25rem 3rem 0;
+}
+.works-head h1 { font-size: 2.5rem; letter-spacing: 0.05em; line-height: 1.1; }
+.works-head .subtitle { margin-top: 0.25rem; font-size: 0.95rem; color: rgba(255,255,255,0.6); }
+
+/* Each folder sets its own colours; text, rules and tags inside follow them. */
+.folder { --folder: #4f4f4f; --ink: #fff; --ink-soft: rgba(255,255,255,0.7); --rule: rgba(255,255,255,0.14); color: var(--ink); }
+.folder.tone-coral { --folder: var(--coral); --ink-soft: #fff; }
+.folder.tone-dark { --folder: #383838; }
+/* Only for open folders: a muted light grey, easier on the eye than coral to read on for long. */
+.folder.tone-light { --folder: #cfcfcc; --ink: #1a1a1a; --ink-soft: rgba(26,26,26,0.72); --rule: rgba(26,26,26,0.16); }
+
+/* The tab: a rounded top-left corner and a sloped right edge, sitting on the body. */
+.folder-tab {
+  position: relative; z-index: 1; display: flex; align-items: center;
+  width: min(45%, 18rem); height: 3rem; margin-bottom: -1px; padding: 0 1.5rem;
+  background: var(--folder); border-radius: 0.75rem 0 0 0;
+  clip-path: polygon(0 0, calc(100% - 2.5rem) 0, 100% 100%, 0 100%);
+  font-size: 0.8rem; letter-spacing: 0.15em; color: var(--ink-soft);
+}
+.folder-body {
+  position: relative; z-index: 1; display: block;
+  background: var(--folder); border-radius: 0 0.75rem 0 0; padding: 0.75rem 1.5rem 1.5rem;
+}
+/* Akony is wide (PHOTOGRAPHY is ~16x its font size), so titles scale with the folder width. */
+.folder-title { display: block; letter-spacing: 0.04em; line-height: 1.1; }
+
+/* Overview: two rows of work drift past in opposite directions; the lower one runs on behind the four
+   folders, which stand side by side at the bottom. */
+.carousels {
+  --room: max(18rem, 100vh - 19.75rem); /* the height left between the title and the folders */
+  /* min-height 0: the rows are taller than this and run on under the folders instead of pushing them down */
+  flex: 1 0 var(--room); min-height: 0; margin: 1.5rem -3rem 0;
+}
+/* A row is a quarter of the window wide in height, but always low enough to show some of the lower
+   row above the folders, and high enough for that row to reach behind the folders. */
+.carousel { position: relative; height: clamp((var(--room) + 4rem) / 2, 25vw, var(--room) - 7rem); }
+.carousel { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.carousel.held, .carousel.held .slide { cursor: grabbing; }
+.carousel + .carousel { margin-top: 1.25rem; }
+.carousel + .carousel .carousel-track { animation-direction: reverse; }
+.carousel-track {
+  position: absolute; inset: 0 auto 0 0; display: flex; width: max-content;
+  will-change: transform;
+  animation: drift 50s linear infinite; /* the page sets the exact time per row; drift.ts takes over */
+}
+@keyframes drift { to { transform: translateX(-25%); } }
+/* The gap is a margin on every slide, so a quarter of the track is exactly one round. */
+.slide {
+  flex: none; height: 100%; margin-right: 1.25rem; overflow: hidden; border-radius: 0.5rem; background: var(--card-bg);
+  transition: opacity 0.35s ease;
+}
+.slide.dim { opacity: 0.2; }
+.slide img { width: 100%; height: 100%; object-fit: cover; }
+
+.folders {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* the bottom runs past the page edge, so a lifted folder never shows a gap below it */
+  margin: 0 -3rem -2rem; position: relative;
+}
+/* The lower row darkens to the page colour toward the folders, so their tabs stand out from any image. */
+.folders::before {
+  content: ""; position: absolute; inset: -5.5rem 0 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(26,26,26,0.3) 2.5rem, rgba(26,26,26,0.75) 5.5rem, var(--bg-dark) 8.5rem);
+}
+.folders .folder {
+  position: relative; isolation: isolate; display: block;
+  filter: drop-shadow(0 -0.4rem 1rem rgba(0,0,0,0.45));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.folders .folder-body { height: 8rem; container-type: inline-size; }
+/* ILLUSTRATION, the widest title, is ~15x its font size in Akony. */
+.folders .folder-title { font-size: min(100cqi / 15.2, 2rem); }
+/* The ring runs inside the folder: outside it would cross the tab's cut-off corner. */
+.folders .folder:focus-visible, .next-folder:focus-visible { outline: none; }
+.folder:focus-visible .folder-body { box-shadow: inset 0 0 0 3px var(--ink); }
+.folders .folder:focus-visible .folder-title { text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* Hover: the folder lifts and up to three of its images rise out of it, in front of the carousel. */
+.folder-peek { position: absolute; z-index: 0; inset: 3.5rem 1.25rem auto; display: flex; pointer-events: none; }
+.folder-peek img {
+  width: 40%; aspect-ratio: 1; object-fit: cover; border-radius: 0.4rem; margin-right: -10%;
+  box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.4); transform: rotate(var(--tilt)); opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s;
+}
+.folder-peek img:nth-child(1) { --tilt: -6deg; }
+.folder-peek img:nth-child(2) { --tilt: 2deg; transition-delay: 0.04s; }
+.folder-peek img:nth-child(3) { --tilt: 7deg; transition-delay: 0.08s; }
+@media (hover: hover) {
+  .folder.lifted, .folders .folder:focus-visible { transform: translateY(-0.75rem); }
+  .folders .folder:hover .folder-peek img, .folders .folder:focus-visible .folder-peek img { opacity: 1; transform: translateY(-85%) rotate(var(--tilt)); }
+}
+@media (hover: none) { .folder-peek { display: none; } }
+
+/* Inside a folder: a narrow column on the left with its 3D object, then the open folder to the right edge. */
+.folder-page {
+  --side: clamp(9.5rem, 13vw, 15rem);
+  --peek: clamp(7rem, 14vw, 15rem); /* how much of the next folder's images shows at the end */
+  min-height: calc(100vh - var(--nav-h)); padding-top: 0.5rem;
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr); align-items: start;
+}
+.folder-side { position: sticky; top: var(--nav-h); padding: 0.5rem 1rem 0 3rem; }
+/* The way back: the whole tab of the open folder. */
+.back-link { font-size: 0.9rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--ink); }
+.back-link:hover span, .back-link:focus-visible span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+/* The tab's cut-off corner would cut through a ring around it. */
+.back-link:focus-visible { outline: none; }
+.back-link:focus-visible span { outline: 2px solid var(--ink); outline-offset: 0.4rem; border-radius: 2px; }
+.side-model { width: calc(100% + 2rem); aspect-ratio: 1; margin: 0.75rem 0 0 -1rem; }
+/* leaves room for the next folder, so its title shows even when the work is short */
+.folder-page article { min-height: calc(100vh - var(--nav-h) - 1.5rem - 1.1 * min(3.4vw, 3rem) - var(--peek)); display: flex; flex-direction: column; }
+.folder-page .folder-tab { padding-left: 3rem; }
+.folder-band { background: var(--folder); border-radius: 0 0.75rem 0 0; padding: 0.75rem 3rem 0; border-bottom: 1px solid var(--rule); }
+/* the last size: ILLUSTRATION never wider than the folder */
+.folder-page .folder-title { font-size: min(5vw, 4.5rem, (100vw - var(--side) - 6rem) / 15.2); padding-bottom: 1rem; }
+.folder-page .folder-body { flex: 1; border-radius: 0; padding: 0 3rem 3rem; }
+
+/* The end of an open folder: an invitation to get in touch, then the next folder standing in front of it. */
+.folder-contact { margin: 2rem 0 6.5rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
+.folder-contact h2 { font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.1; text-wrap: balance; }
+.folder-contact p { margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.5; }
+.folder-contact .folder-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.25rem; font-size: 1.25rem; }
+.folder-contact a { font-weight: 700; color: inherit; text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.next-folder {
+  grid-column: 2; position: relative; z-index: 1; display: block; margin-top: -4rem; text-decoration: none;
+  filter: drop-shadow(0 -0.4rem 1rem rgba(0,0,0,0.3));
+}
+.folder-page .next-folder .folder-body { border-radius: 0 0.75rem 0 0; padding-top: 0.75rem; padding-bottom: 0; }
+.folder-page .next-folder .folder-title { font-size: min(3.4vw, 3rem); padding: 0; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.next-folder:hover .folder-title, .next-folder:focus-visible .folder-title { transform: translateX(0.75rem); }
+/* The tops of its first images; the page ends before they do. */
+.next-peek { display: flex; gap: 1.25rem; height: var(--peek); margin-top: 1.25rem; }
+.next-peek img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 0.5rem 0.5rem 0 0; }
+.next-folder:focus-visible .folder-title { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* A project: what it is on the left, the facts on the right, then the images at full width. */
+.project { padding-top: 1.75rem; scroll-margin-top: var(--nav-h); }
+.project + .project { margin-top: 3rem; border-top: 1px solid var(--rule); }
+.project-intro {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem 4rem; align-items: start;
+  margin-bottom: 2rem;
+}
+.project-intro h2 { font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.2; }
+.project-subtitle { margin-top: 0.35rem; font-weight: 700; }
+.project-hook { margin: 0.75rem 0 1.25rem; max-width: 40rem; line-height: 1.6; }
+.folder .tag { background: transparent; border-color: var(--rule); color: var(--ink); }
+.folder-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.gallery { display: flex; gap: 1.25rem; }
+.gallery.single { max-width: 60rem; }
+.gallery-column { flex: 1; min-width: 0; }
+.gallery button {
+  display: block; width: 100%; margin-bottom: 1.25rem; padding: 0;
+  border: 0; border-radius: 0.5rem; background: rgba(0,0,0,0.15); cursor: zoom-in;
+}
+.gallery button:focus-visible { outline-color: var(--ink); }
+.gallery img { width: 100%; height: auto; border-radius: 0.5rem; background-size: cover; }
+/* A single upright image stands next to its text, never taller than the window. */
+@media (min-width: 901px) {
+  .project.beside { display: grid; grid-template-columns: minmax(0, 1fr) min(50%, (100vh - var(--nav-h) - 3rem) * 0.8); gap: 4rem; align-items: start; }
+  .beside .project-intro { grid-template-columns: 1fr; margin: 0; }
+}
+
+/* An image shown large: as big as the window allows; on phones larger than the screen, to slide around in. */
+/* As large as the screen: Safari cuts off the buttons at the edge of a scrolling dialog. */
+.lightbox { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: none; cursor: zoom-out; }
+.lightbox[open] { display: grid; }
+.lightbox::backdrop { background: rgba(26, 26, 26, 0.94); }
+.lightbox img { margin: auto; width: min(94vw, 100rem, 90dvh * var(--ratio)); aspect-ratio: var(--ratio); border-radius: 0.5rem; }
+.lightbox-leaf {
+  position: fixed; z-index: 1; bottom: 0.75rem; left: 50%; translate: -50% 0; display: flex; align-items: center;
+  border-radius: 0.5rem; background: var(--bg-dark); color: #fff; font-size: 0.9rem; cursor: default;
+}
+.lightbox-leaf span { min-width: 3rem; text-align: center; }
+.lightbox-leaf button { width: 3rem; height: 2.75rem; border: 0; background: none; color: inherit; font: inherit; font-size: 1.2rem; cursor: pointer; }
+.lightbox-leaf button:hover { color: var(--coral); }
+.lightbox-close {
+  position: fixed; z-index: 1; top: 0.75rem; right: 0.75rem; min-height: 2.75rem; padding: 0 1.1rem;
+  border: 0; border-radius: 0.5rem; background: var(--bg-dark); color: #fff; font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+html:has(.lightbox[open]) { overflow: hidden; }
+
+/* Fact strip: label column + value, separated by hairlines like the resume rows. */
+.project-facts { border-top: 1px solid var(--rule, rgba(255,255,255,0.1)); }
+.project-facts > div {
+  display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem;
+  padding: 0.55rem 0; border-bottom: 1px solid var(--rule, rgba(255,255,255,0.1));
+}
+.project-facts dt { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft, rgba(255,255,255,0.6)); align-self: center; }
+.project-facts dd { font-size: 0.95rem; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .site-nav { padding: 0 1.25rem; }
+  .site-nav nav { gap: 1.1rem; }
+  .site-nav nav a { font-size: 0.85rem; }
+  .works-page { padding: 1rem 1.25rem 0; }
+  .folder-page { display: flex; flex-direction: column; align-items: stretch; }
+  .folder-side { display: none; }
+  .folder-page article { flex: 1; min-height: 0; }
+  /* The folders stack, each tab resting on the folder above. */
+  .carousels { --room: 74vw; margin: 1.25rem -1.25rem 0; }
+  .carousel + .carousel { margin-top: 0.75rem; }
+  .slide { margin-right: 0.75rem; }
+  .folders { --overlap: 3.5rem; grid-template-columns: 1fr; margin: 0 -1.25rem; }
+  .folders .folder + .folder { margin-top: calc(-1 * var(--overlap)); }
+  .folders .folder-body { height: 8rem; }
+  .folder-tab { padding: 0 1.25rem; }
+  .folder-body { padding: 0.75rem 1.25rem 1.25rem; }
+  .folder-band { padding: 0.75rem 1.25rem 0; }
+  .folder-page .folder-body { padding: 0 1.25rem 2.5rem; }
+  .folder-page .folder-title { font-size: 5.4vw; }
+  .folder-page .folder-tab { padding-left: 1.25rem; }
+  .folder-page .next-folder .folder-title { font-size: 5.4vw; }
+  .next-peek { gap: 0.75rem; }
+  /* One column: the first image comes right after the text, before the tags and facts. */
+  .project { display: flex; flex-direction: column; }
+  .project-intro, .project-intro > div, .gallery, .gallery-column { display: contents; }
+  .gallery button { order: 3; flex: none; }
+  .gallery-column:first-child button:first-child { order: 1; }
+  .lightbox { overflow: auto; }
+  .lightbox img { width: auto; height: 70dvh; }
+  .folder-tags, .project-facts { order: 2; margin-bottom: 1.25rem; }
+}
+/* In em, so it also applies on wider screens when people set larger text. The vw sizes keep the bar and
+   the title inside the screen then; at normal text size the rem ones are smaller and win. */
+@media (max-width: 37.5em) {
+  .site-nav { padding: 0 min(1.25rem, 5.2vw); gap: min(1rem, 4vw); }
+  .site-nav nav { gap: min(1.1rem, 4.6vw); }
+  .site-nav nav a { font-size: min(0.85rem, 3.6vw); }
+  .works-head h1 { font-size: min(2rem, 10.4vw); }
+  .works-head .subtitle { font-size: 0.85rem; margin-top: 0.75rem; }
+}
+@media (max-width: 360px) {
+  .site-nav { padding: 0 min(1rem, 4.5vw); gap: min(0.5rem, 2.3vw); }
+  .site-nav nav { gap: min(0.7rem, 3.2vw); }
+  .site-nav nav a { font-size: min(0.72rem, 3.3vw); }
+}
+
+/* =========================================================
+   RESPONSIVE — homepage (matches original breakpoints)
+   ========================================================= */
+@media (max-width: 1024px) {
+  /* Phones and tablets: the card first, then the objects as a list. */
+  .homepage { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; padding: 1.5rem 1.25rem 3rem; gap: 2.5rem; }
+  .flip { height: auto; width: min(100%, 26rem); }
+  .index { --object: 5rem; align-self: stretch; }
+  .hero-overlay h1 { font-size: min(2rem, (100cqi - 3rem) / 9.3); }
+  .hero-text p { font-size: 1.1rem; }
+  .hero-text .highlight { font-size: min(1.5rem, (100cqi - 3rem) / 10.8); }
+}
+
+@media (max-width: 600px) {
+  .card { --r: 1rem; }
+  .hero-overlay { padding: 1rem; }
+  .hero-overlay h1 { font-size: min(1.75rem, (100cqi - 2rem) / 9.3); }
+  .hero-text p { font-size: 1rem; }
+  .hero-text .highlight { font-size: min(1.25rem, (100cqi - 2rem) / 10.8); }
+  .index-row { gap: 0.75rem; }
+  .index-word { font-size: 1rem; }
+  .index { --object: 4rem; }
+  /* Four prints would be thin strips here: only the last two, 3D and branding. */
+  .index-peek img:nth-child(-n + 2) { display: none; }
+}
+
+/* Small screens that lie flat, like an open iPhone Duo: the index stands beside the card again and is just as tall. Everything fits the window without scrolling; svh is the
+   height that is left under the browser's bars. The prints take the room the two rows leave. */
+@media (min-width: 640px) and (max-width: 1024px) and (orientation: landscape) {
+  .homepage {
+    --h: min(100svh - 3rem, (100vw - 6rem) * 0.49 * 1.4);
+    flex-direction: row; justify-content: center; height: 100svh; min-height: 0; padding: 1.5rem 2rem; gap: 2rem;
+  }
+  .flip { width: auto; height: var(--h); }
+  .index { --object: min(4.5rem, 13svh); --main: min(28cqi, 30svh); align-self: auto; height: var(--h); }
+  .index-main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / auto 1fr; row-gap: min(1.25rem, 2.5svh); padding-bottom: min(1.25rem, 2.5svh); }
+  .index-peek { grid-column: 1 / -1; align-self: stretch; height: auto; min-height: 0; }
+  .index-main .index-word { font-size: min(8.2cqi, 11svh); }
+  .index-row:not(.index-main) .index-word { font-size: min(4.5cqi, 6svh); }
+  .hero-text p { font-size: min(1.1rem, 5.8cqi); }
+}
+/* A phone on its side: the card is small, and the facts on its back need more of it. */
+@media (min-width: 640px) and (max-width: 1024px) and (max-height: 449px) { .back-logo { height: 43%; } }
+/* With this much height four prints would be narrow strips: only the last two, as on phones. */
+@media (min-width: 640px) and (max-width: 1024px) and (min-height: 450px) and (orientation: landscape) {
+  .index-peek img:nth-child(-n + 2) { display: none; }
+}
+/* An open iPhone Duo held upright (669px wide): a low index under the card, which takes all the height that is left. */
+@media (min-width: 640px) and (max-width: 720px) and (orientation: portrait) {
+  .homepage { height: 100svh; min-height: 0; padding: 1.5rem 2rem; gap: 1.5rem; }
+  .flip { flex: 1 1 0; min-height: 0; width: auto; }
+  .index { --object: 3.5rem; --main: 5rem; flex: none; }
+  .index-main { padding-bottom: 0.5rem; row-gap: 0.5rem; }
+  .index-peek { height: 11svh; }
+  .index-main .index-word { font-size: 5.2cqi; white-space: nowrap; }
+}
+
+/* =========================================================
+   RESPONSIVE — resume (matches original breakpoints)
+   ========================================================= */
+@media (max-width: 900px) {
+  .resume-page .header { padding: 1.5rem 2rem; }
+  .resume-page h1 { font-size: 2rem; }
+  .section-label { padding-left: 2rem; }
+  .item-bar-header { grid-template-columns: 1fr 1rem; gap: 1rem; padding: 1.5rem 2rem; }
+  .item-bar-header::after { position: static; translate: none; width: 1rem; height: 1rem; }
+  .item-year, .item-meta { display: none; }
+  .item-mobile-info { display: block; }
+  .item-details { padding-left: 2rem; padding-right: 2rem; }
+}
+
+@media (max-width: 600px) {
+  .resume-page .header { padding: 1.25rem 1rem; }
+  .resume-page h1 { font-size: 1.75rem; }
+  .hero-card.about-portrait { display: none; } /* phones have the large card on the homepage */
+  .subtitle { font-size: 0.85rem; margin-top: 0.75rem; }
+  .section-title { font-size: min(0.95rem, 4.75vw); }
+  .section-title { --tab-h: 3.4rem; --slope: 2.83rem; }
+  .section-label { padding-left: 1rem; padding-right: 0.75rem; }
+  .item-bar-header { gap: 0.75rem; padding: 1rem; }
+  .item-title { font-size: 0.95rem; }
+  .item-details { padding-left: 1rem; padding-right: 1rem; }
+  .item-description { font-size: 0.9rem; margin-bottom: 1rem; }
+  .tag { padding: 0.3rem 0.75rem; font-size: 0.75rem; }
+}
+
+/* =========================================================
+   PAGE CHANGES — transitions.ts names the elements and moves the sheet; <html> has the kind of move.
+   ========================================================= */
+.folder-title > span { display: inline-block; }
+html[data-move] .site-nav { view-transition-name: site-nav; }
+/* Only the part on screen moves: a whole page of images is too much for a phone. */
+.folder-page article.arriving { height: calc(100vh - var(--nav-h)); min-height: 0; overflow: clip; }
+
+/* Safari flattens the card for a page change and would show its far side, mirrored. */
+html[data-move] .flip:not(.turned) .card-back, html[data-move] .flip.turned .hero-card:not(.card-back) { visibility: hidden; }
+
+::view-transition { background: var(--bg-dark); }
+/* The old page fades out, then the new one in; not through each other. */
+::view-transition-old(root) { animation: vtShow 0.15s reverse both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: vtShow 0.25s 0.1s both; mix-blend-mode: normal; }
+
+/* Opening a folder. From the bottom up: the page, folders before it, the sheet, folders after it, the menu. */
+::view-transition-group(*.under) { z-index: 1; }
+::view-transition-group(sheet) { z-index: 2; }
+::view-transition-group(sheet-title) { z-index: 3; }
+::view-transition-group(sheet-image) { z-index: 4; }
+::view-transition-group(*.over) { z-index: 5; }
+::view-transition-group(site-nav) { z-index: 6; }
+::view-transition-group(sheet), ::view-transition-group(sheet-title), ::view-transition-group(sheet-image) { animation: none; transform-origin: 0 0; }
+::view-transition-new(sheet), ::view-transition-new(sheet-title), ::view-transition-new(sheet-image) { animation: none; mix-blend-mode: normal; }
+/* The old folder lies on its page: the page appears around it first, then the folder itself fades away. */
+::view-transition-new(sheet) { animation: vtShow 0.12s both; }
+::view-transition-old(sheet), ::view-transition-old(sheet-title), ::view-transition-old(sheet-image) { z-index: 1; animation: vtShow 0.14s 0.08s reverse both; mix-blend-mode: normal; }
+::view-transition-old(sheet) { width: auto; height: auto; }
+::view-transition-old(sheet-title), ::view-transition-old(sheet-image) { width: 100%; height: 100%; }
+::view-transition-new(sheet-title) { animation: vtShow 0.14s 0.08s both; }
+::view-transition-old(*.under), ::view-transition-old(*.over) { animation: vtSink 0.4s cubic-bezier(0.4, 0, 0.7, 0.2) both; }
+
+/* Going back: the open page slides off the screen, with the overview already lying behind it. */
+html[data-move="back"]::view-transition-old(root) { z-index: 1; animation: vtDrop 0.45s cubic-bezier(0.4, 0, 0.8, 0.4) both; }
+html[data-move="back"]::view-transition-new(root) { animation: none; }
+@keyframes vtShow { from { opacity: 0; } }
+@keyframes vtSink { to { transform: translateY(115%); } }
+@keyframes vtDrop { to { transform: translateY(100vh); } }
+
+/* An image in a project growing to its large version. */
+.zoomed { view-transition-name: zoom; }
+::view-transition-group(zoom) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+::view-transition-old(zoom), ::view-transition-new(zoom) { width: 100%; height: 100%; object-fit: cover; border-radius: 0.5rem; mix-blend-mode: normal; }
+::view-transition-old(zoom) { animation: none; }
+::view-transition-new(zoom) { animation: vtShow 0.2s 0.2s both; }
+
+/* =========================================================
+   Accessibility — honour reduced-motion preferences
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .notfound-page::before,
+  .homepage::before,
+  .deal .flip-inner,
+  .deal .index-peek img,
+  .carousel-track {
+    animation: none !important;
+  }
+  .flip-inner, .is-holo .flip-inner, .flip .card.hero-card { transition: none; }
+  .carousel { overflow-x: auto; cursor: auto; } /* scroll by hand instead */
 }
